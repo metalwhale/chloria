@@ -1,0 +1,11 @@
+name: chloria
+
+services:
+  chloria-backend:
+    build:
+      context: ../chloria-backend/
+      dockerfile: Dockerfile.local
+    volumes:
+      - ../:/usr/local/src/chloria/
+    tty: true
+    working_dir: /usr/local/src/chloria/chloria-backend/
