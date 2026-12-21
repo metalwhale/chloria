@@ -12,3 +12,8 @@ Start and get inside the container:
 docker compose up --build --remove-orphans -d
 docker compose exec chloria-backend bash
 ```
+
+Run the command:
+```bash
+cargo run
+```
