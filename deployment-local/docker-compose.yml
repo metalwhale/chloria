@@ -5,6 +5,7 @@ services:
     build:
       context: ../chloria-backend/
       dockerfile: Dockerfile.local
+    env_file: .env
     volumes:
       - ../:/usr/local/src/chloria/
     tty: true
