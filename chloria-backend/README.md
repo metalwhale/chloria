@@ -33,6 +33,11 @@ Each package in this workspace follows a code structure inspired by [the Clean A
   - `interface` is only aware of workshop and use cases, while `infrastructure` is only aware of ports.
 
 # 2. Run the job
+Change `CHLORIA_JOB_YAHOO_PROVIDER_NUM` to a desired number, or set it to an empty value to fetch news from all providers:
+```bash
+export CHLORIA_JOB_YAHOO_PROVIDER_NUM=
+```
+
 Run the command:
 ```bash
 cargo run

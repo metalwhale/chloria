@@ -1,3 +1,5 @@
 FROM rust:1.100.1-trixie
 
+ENV TZ=Asia/Tokyo
+
 RUN rustup component add rustfmt
