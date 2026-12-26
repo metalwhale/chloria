@@ -11,8 +11,8 @@ impl<'c> Commander<'c> {
         Self { workshop }
     }
 
-    pub(crate) fn collect_news(&self) -> Result<()> {
-        self.workshop.execute_collect_news_case()?;
+    pub(crate) fn collect_news(&self, lookback_days: i64) -> Result<()> {
+        self.workshop.execute_collect_news_case(lookback_days)?;
         Ok(())
     }
 }

@@ -1,4 +1,4 @@
-use std::{env, rc::Rc};
+use std::{env, path::PathBuf, rc::Rc};
 
 use anyhow::Result;
 use env_logger::Env;
@@ -23,17 +23,23 @@ fn main() -> Result<()> {
 
     // Initialize infrastructure.
     let news_fetcher = Rc::new(YahooClient::new(
-        chloria_job_lookback_days,
         env::var("CHLORIA_JOB_YAHOO_PROVIDER_NUM")
             .ok()
             .and_then(|n| n.trim().parse().ok()),
     ));
 
     // Initialize execution.
-    let workshop = Workshop::new(news_fetcher, Config {});
+    let workshop = Workshop::new(
+        news_fetcher,
+        Config {
+            local_storage_path: PathBuf::from(
+                env::var("CHLORIA_LOCAL_STORAGE_PATH").unwrap_or("/tmp/storage".to_owned()),
+            ),
+        },
+    )?;
 
     // Initialize interface.
     let commander = Commander::new(&workshop);
-    commander.collect_news()?;
+    commander.collect_news(chloria_job_lookback_days)?;
     Ok(())
 }
