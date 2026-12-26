@@ -6,6 +6,8 @@ services:
       context: ../chloria-backend/
       dockerfile: Dockerfile.local
     env_file: .env
+    environment:
+      - CHLORIA_LOCAL_STORAGE_PATH=/usr/local/src/chloria/storage
     volumes:
       - ../:/usr/local/src/chloria/
     tty: true

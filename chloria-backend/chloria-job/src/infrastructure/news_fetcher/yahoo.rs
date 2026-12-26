@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use anyhow::Result;
-use chrono::{DateTime, Datelike, Duration, Local, TimeZone, Timelike, offset::LocalResult};
+use chrono::{DateTime, Local};
 use html2text::render::RichDecorator;
 use log::{error, info};
 use regex::Regex;
@@ -36,11 +36,10 @@ struct NewsResponseChannelItem {
 
 pub(crate) struct YahooClient {
     provider_paths: Vec<String>,
-    lookback_days: i64,
 }
 
 impl YahooClient {
-    pub(crate) fn new(lookback_days: i64, provider_num: Option<usize>) -> Self {
+    pub(crate) fn new(provider_num: Option<usize>) -> Self {
         let selector = Selector::parse("div#contentsWrap ul.sc-578f727a-0.dCyiKg:nth-of-type(3) li a").unwrap(); // ニュース提供社.
         let provider_paths = Self::extract_contents("https://news.yahoo.co.jp/rss", &selector, Some("href"))
             .iter()
@@ -48,13 +47,14 @@ impl YahooClient {
             // The href attributes follow the format: "/rss/media/${PROVIDER}/all.xml".
             .map(|href| href.to_owned())
             .collect();
-        Self {
-            provider_paths,
-            lookback_days,
-        }
+        Self { provider_paths }
     }
 
-    fn fetch_provider_news(self: Rc<Self>, path: &str) -> Result<Vec<FetchNewsArticle>> {
+    fn fetch_provider_news(
+        self: Rc<Self>,
+        path: &str,
+        fetching_time: DateTime<Local>,
+    ) -> Result<Vec<FetchNewsArticle>> {
         let mut articles = vec![];
         let url = format!("https://news.yahoo.co.jp{}", path);
         let response_text = Client::new().get(url).send()?.text()?;
@@ -63,14 +63,6 @@ impl YahooClient {
         // or "https://news.yahoo.co.jp/articles/${ID}/images/${IMAGE_INDEX}?source=rss".
         let link_regex = Regex::new(r"https://news.yahoo.co.jp/articles/(?<id>[^/?]+)")?;
         let selector = Selector::parse("article#uamods .article_body").unwrap();
-        let now = Local::now();
-        let fetching_time = match now
-            .timezone()
-            .with_ymd_and_hms(now.year(), now.month(), now.day(), now.hour(), 0, 0)
-        {
-            LocalResult::Single(rounded_now) => rounded_now,
-            _ => now, // Fallback in case of an error when rounding down.
-        } - Duration::days(self.lookback_days);
         for item in response.channel.items.into_iter() {
             let published_time = match item.pub_date {
                 Some(pub_date) => match DateTime::parse_from_rfc2822(&pub_date) {
@@ -133,15 +125,15 @@ impl YahooClient {
 }
 
 impl NewsFetcher for YahooClient {
-    fn fetch_news(self: Rc<Self>, handler: FetchNewsHandler) -> Vec<FetchNewsOutput> {
+    fn fetch_news(self: Rc<Self>, fetching_time: DateTime<Local>, handler: FetchNewsHandler) -> Vec<FetchNewsOutput> {
         let mut outputs = vec![];
         for path in &self.provider_paths {
             let path = path.to_owned();
-            match self.clone().fetch_provider_news(&path) {
+            match self.clone().fetch_provider_news(&path, fetching_time) {
                 Ok(articles) => {
                     info!("path={}, articles.len={}", path, articles.len());
                     for article in articles {
-                        outputs.push(handler(article));
+                        outputs.push(handler.borrow_mut()(article));
                     }
                 }
                 Err(error) => error!("path={}, error={}", path, error),
