@@ -14,3 +14,13 @@ services:
       - ../storage/news:/usr/local/src/chloria/storage/news
     tty: true
     working_dir: /usr/local/src/chloria/chloria-backend/
+  chloria-ai:
+    build:
+      context: ../chloria-ai/
+      dockerfile: Dockerfile.local
+    env_file: .env
+    volumes:
+      - ..:/usr/local/src/chloria
+      - ../storage:/usr/local/src/chloria/storage:ro
+    tty: true
+    working_dir: /usr/local/src/chloria/chloria-ai/

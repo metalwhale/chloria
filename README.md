@@ -13,4 +13,6 @@ docker compose up --build --remove-orphans -d
 docker compose exec chloria-backend bash
 ```
 
-And follow [`./chloria-backend/README.md`](./chloria-backend/README.md) to run the program.
+And follow each of the following documents to run the program:
+- [`./chloria-backend/README.md`](./chloria-backend/README.md).
+- [`./chloria-ai/README.md`](./chloria-ai/README.md).
