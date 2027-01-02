@@ -22,5 +22,6 @@ services:
     volumes:
       - ..:/usr/local/src/chloria
       - ../storage:/usr/local/src/chloria/storage:ro
+      - ../storage/experiment:/usr/local/src/chloria/storage/experiment
     tty: true
     working_dir: /usr/local/src/chloria/chloria-ai/
